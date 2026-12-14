@@ -1,10 +1,15 @@
 pipeline {
     agent { label 'linux' }
     tools {
-        // react-scripts 4 does not build on current Node.js.
-        // Node 16 is end of life, but Node 17+ can't load the postcss 8.2.8 in package-lock.json
-        // (the copy under postcss-safe-parser). Move to Node 18 once that is updated.
-        nodejs '16'
+        // react-scripts 4 does not build on current Node.js, so this stays on Node 18.
+        // package.json pins a newer postcss under postcss-safe-parser so Node 17+ can load it.
+        nodejs '18'
+    }
+
+    environment {
+        // webpack 4 (inside react-scripts 4) hashes with MD4, which Node 17+ only allows
+        // with the legacy OpenSSL provider. Drop this once react-scripts is upgraded.
+        NODE_OPTIONS = '--openssl-legacy-provider'
     }
 
     options {
